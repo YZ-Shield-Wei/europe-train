@@ -13,6 +13,28 @@
   const zh = document.documentElement.lang.startsWith('zh');
   let region = 'all';
   const cityName = select => select.selectedOptions[0].textContent;
+  // Exact reverse searches get a direction-matched official link. The
+  // canonical guide and the static forward offer are not rewritten.
+  const routeViews = new Map(cards.map(card => {
+    const heading = card.querySelector('h3');
+    return [card, {
+      heading, first: heading.firstChild.nodeValue, last: heading.lastChild.nodeValue,
+      links: Array.from(card.querySelectorAll('[data-reverse-href]'), link => ({
+        link, href: link.getAttribute('href'), label: link.textContent
+      })),
+      forwardOffer: card.querySelector('.eurostar-purchase')
+    }];
+  }));
+  function showDirection(card, reversed) {
+    const view = routeViews.get(card);
+    view.heading.firstChild.nodeValue = reversed ? cityName(origin) + ' ' : view.first;
+    view.heading.lastChild.nodeValue = reversed ? ' ' + cityName(destination) : view.last;
+    view.links.forEach(({ link, href, label }) => {
+      link.setAttribute('href', reversed ? link.dataset.reverseHref : href);
+      if (link.dataset.reverseLabel) link.textContent = reversed ? link.dataset.reverseLabel : label;
+    });
+    if (view.forwardOffer) view.forwardOffer.hidden = reversed;
+  }
   function clearError() {
     error.hidden = true;
     origin.removeAttribute('aria-invalid');
@@ -22,6 +44,13 @@
     const from = origin.value;
     const to = destination.value;
     if (from && from === to) {
+      cards.forEach(card => {
+        showDirection(card, false);
+        card.hidden = true;
+        card.querySelector('details').open = false;
+      });
+      status.hidden = true;
+      empty.hidden = true;
       error.textContent = zh ? '出发城市和到达城市不能相同，请选择不同的城市。' : 'Choose different departure and arrival cities.';
       error.hidden = false;
       destination.setAttribute('aria-invalid', 'true');
@@ -29,10 +58,12 @@
       return;
     }
     clearError();
+    status.hidden = false;
     let visible = [];
     cards.forEach(card => {
       const a = card.dataset.from, b = card.dataset.to;
       const match = (!from || from === a || from === b) && (!to || to === a || to === b) && (region === 'all' || card.dataset.region === region);
+      showDirection(card, match && from === b && to === a);
       card.hidden = !match;
       if (match) visible.push(card);
       else card.querySelector('details').open = false;

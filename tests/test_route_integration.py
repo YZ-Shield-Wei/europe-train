@@ -3,12 +3,12 @@ from pathlib import Path
 from html import unescape
 ROOT=Path(__file__).resolve().parents[1]
 LANGS=['en','zh','de','fr','es','it','ja','ko','pt']
-PAIRS={'london-paris','paris-amsterdam','berlin-munich','rome-florence','zurich-milan','barcelona-madrid','london-amsterdam','paris-barcelona','paris-milan','milan-venice','vienna-budapest'}
+PAIRS={'london-paris','paris-amsterdam','berlin-munich','rome-florence','zurich-milan','barcelona-madrid','london-amsterdam','paris-barcelona','paris-milan','milan-venice','vienna-budapest','amsterdam-berlin'}
 class RouteIntegration(unittest.TestCase):
  def test_cards_and_options(self):
   for rel in ['index.html']+[f'{l}/index.html' for l in LANGS]:
    s=(ROOT/rel).read_text(); cards=re.findall(r'<article class="route-card".*?</article>',s,re.S)
-   self.assertEqual(len(cards),11,rel)
+   self.assertEqual(len(cards),12,rel)
    self.assertEqual({re.search(r'id="route-([^"]+)"',c)[1] for c in cards},PAIRS,rel)
    for name in ['origin','destination']:
     options=re.search(r'<select id="'+name+r'".*?</select>',s,re.S)[0]
@@ -23,7 +23,8 @@ class RouteIntegration(unittest.TestCase):
     route=re.search(r'id="route-([^"]+)"',c)[1]
     self.assertRegex(c,r'href="https://',route)
     links=re.findall(r'class="route-guide-link" href="([^"]+)"',c)
-    expected=0 if route=='barcelona-madrid' and l in ['it','ja','ko','pt'] else 1
+    expected=0 if ((route=='barcelona-madrid' and l in ['it','ja','ko','pt'])
+                   or (route=='amsterdam-berlin' and l=='it')) else 1
     self.assertEqual(len(links),expected,(rel,route))
     for link in links:
      link=unescape(link);self.assertTrue(link.startswith('/'+l+'/articles/'),link)
