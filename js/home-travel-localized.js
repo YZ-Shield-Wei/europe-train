@@ -15,7 +15,7 @@
   if (!errorSame || !resultFormat) return;
   let region = 'all';
   const cityName = select => select.selectedOptions[0].textContent;
-  // Exact reverse searches get a direction-matched official link. The
+  // Reverse searches, including single-city searches, get a direction-matched official link. The
   // canonical guide and the static forward offer are not rewritten.
   const routeViews = new Map(cards.map(card => {
     const heading = card.querySelector('h3');
@@ -29,8 +29,8 @@
   }));
   function showDirection(card, reversed) {
     const view = routeViews.get(card);
-    view.heading.firstChild.nodeValue = reversed ? cityName(origin) + ' ' : view.first;
-    view.heading.lastChild.nodeValue = reversed ? ' ' + cityName(destination) : view.last;
+    view.heading.firstChild.nodeValue = reversed ? (origin.value ? cityName(origin) : view.last.trim()) + ' ' : view.first;
+    view.heading.lastChild.nodeValue = reversed ? ' ' + (destination.value ? cityName(destination) : view.first.trim()) : view.last;
     view.links.forEach(({ link, href, label }) => {
       link.setAttribute('href', reversed ? link.dataset.reverseHref : href);
       if (link.dataset.reverseLabel) link.textContent = reversed ? link.dataset.reverseLabel : label;
@@ -65,7 +65,7 @@
     cards.forEach(card => {
       const a = card.dataset.from, b = card.dataset.to;
       const match = (!from || from === a || from === b) && (!to || to === a || to === b) && (region === 'all' || card.dataset.region === region);
-      showDirection(card, match && from === b && to === a);
+      showDirection(card, match && (from === b || to === a));
       card.hidden = !match;
       if (match) visible.push(card);
       else card.querySelector('details').open = false;

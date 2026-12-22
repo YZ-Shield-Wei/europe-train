@@ -60,8 +60,24 @@ for(const page of ['root','en','zh','de','fr','es','it','ja','ko','pt']){
  assert.equal(ids['route-status'].hidden,true);assert.equal(ids['route-error'].hidden,false);
  assert.equal(ids.destination.attrs['aria-invalid'],'true');assert.equal(ids.destination.focused,true);
  assert.ok(cards.every(c=>!c.d.open));
- ids.origin.value='paris';ids.destination.value='';submit();assert.ok(shown().length>1);
- assert.equal(shown().find(c=>c.id==='london-paris').offer.hidden,false);
+ for(const field of ['origin','destination']){
+  for(const city of new Set(cards.flatMap(c=>[c.dataset.from,c.dataset.to]))){
+   ids.origin.value=field==='origin'?city:'';
+   ids.destination.value=field==='destination'?city:'';
+   submit();
+   assert.deepEqual(shown(),cards.filter(c=>[c.dataset.from,c.dataset.to].includes(city)));
+   for(const c of shown()){
+    const reversed=field==='origin'?city===c.dataset.to:city===c.dataset.from;
+    const first=field==='origin'?ids.origin.selectedOptions[0].textContent:c.baseHeading[1].trim();
+    const last=field==='destination'?ids.destination.selectedOptions[0].textContent:c.baseHeading[0].trim();
+    assert.deepEqual([c.heading.firstChild.nodeValue,c.heading.lastChild.nodeValue],reversed?[first+' ',' '+last]:c.baseHeading);
+    if(c.links.length) assert.equal(c.links[0].attrs.href,reversed?c.links[0].dataset.reverseHref:c.originalHref);
+    if(c.offer) assert.equal(c.offer.hidden,reversed);
+   }
+  }
+ }
+ click('reset-routes');
+ assert.ok(cards.every(c=>!c.offer||!c.offer.hidden));
  ids.origin.value='milan';ids.destination.value='barcelona';submit();assert.equal(shown().length,0);
  assert.equal(ids['empty-routes'].hidden,false);click('empty-reset');assert.equal(shown().length,12);
  for(const f of filters){f.handlers.click();assert.equal(shown().length,f.dataset.regionFilter==='all'?12:cards.filter(c=>c.dataset.region===f.dataset.regionFilter).length)}
