@@ -41,7 +41,7 @@ class JapaneseNightTrainPilot(unittest.TestCase):
    s=(ROOT/urlsplit(url).path.lstrip('/')).read_text()
    self.assertIn('hreflang="ja" href="'+canonical+'"',s)
   schema=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',self.s,re.S)[1])
-  self.assertEqual(schema['dateModified'],'2026-11-06')
+  self.assertEqual(schema['dateModified'],'2026-12-23')
   self.assertEqual(schema['inLanguage'],'ja')
   self.assertEqual(schema['headline'],re.search(r'<h1>(.*?)</h1>',self.s)[1])
   self.assertIn('2026年11月6日',self.s)
@@ -59,5 +59,5 @@ class JapaneseNightTrainPilot(unittest.TestCase):
   self.assertIn('href="night-trains-europe-guide.html"',s)
   ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
   items={e.find('s:loc',ns).text:e for e in ET.parse(ROOT/'sitemap.xml').findall('s:url',ns)}
-  self.assertEqual(items['https://europe-train.com/'+PATH].find('s:lastmod',ns).text,'2026-11-06')
+  self.assertEqual(items['https://europe-train.com/'+PATH].find('s:lastmod',ns).text,'2026-12-23')
 if __name__=='__main__':unittest.main()
